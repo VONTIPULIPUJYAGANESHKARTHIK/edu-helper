@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Akshara Academy | Welcome</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/akshara.css') }}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: var(--bg); color: var(--text); overflow-x: hidden; }
+        .hero-glow { position: absolute; width: 600px; height: 600px; background: radial-gradient(circle, rgba(249,115,22,0.15) 0%, transparent 60%); top: -200px; left: -200px; filter: blur(60px); z-index: -1; animation: float 10s ease-in-out infinite; }
+        .hero-glow-2 { position: absolute; width: 500px; height: 500px; background: radial-gradient(circle, rgba(74,222,128,0.1) 0%, transparent 60%); bottom: -100px; right: -100px; filter: blur(50px); z-index: -1; animation: float 12s ease-in-out infinite reverse; }
+        
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(40px, 40px); }
+        }
+
+        .feature-badge {
+            background: rgba(249,115,22,0.1);
+            color: var(--orange);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            padding: 6px 14px;
+            border-radius: 99px;
+            display: inline-block;
+            margin-bottom: 16px;
+            border: 1px solid rgba(249,115,22,0.2);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, var(--orange), var(--green-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+        }
+
+        .nav-btn {
+            background: transparent;
+            color: var(--text);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        .nav-btn:hover { background: var(--hover-bg); }
+        
+        .nav-btn-primary {
+            background: var(--orange);
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: 700;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        .nav-btn-primary:hover { background: var(--orange-dark); transform: translateY(-1px); }
+
+        .dropdown { position: relative; display: inline-block; }
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background-color: var(--card2);
+            min-width: 160px;
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+            z-index: 1;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        .dropdown:hover .dropdown-content { display: block; }
+        .dropdown-item {
+            color: var(--text);
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        .dropdown-item:hover { background-color: var(--hover-bg); }
+        .dropdown-divider { height: 1px; background: var(--border); }
+    </style>
+</head>
+<body class="akshara-theme min-h-screen relative">
+    
+    <div class="hero-glow"></div>
+    <div class="hero-glow-2"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 px-8 py-4 flex justify-between items-center backdrop-blur-xl border-b border-[var(--border)] bg-[var(--glass-bg)]">
+        <div class="text-3xl font-bold font-['Cormorant_Garamond'] tracking-tight">
+            Akshara<span class="gradient-text">Academy</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <!-- Login Dropdown -->
+            <div class="dropdown">
+                <button class="nav-btn">Login ▾</button>
+                <div class="dropdown-content">
+                    <a href="{{ url_for('auth.login') }}" class="dropdown-item">🎓 Student Login</a>
+                    <div class="dropdown-divider"></div>
+                    <a href="{{ url_for('faculty_auth.login') }}" class="dropdown-item">👨‍🏫 Faculty Login</a>
+                </div>
+            </div>
+            <!-- Register Dropdown -->
+            <div class="dropdown">
+                <button class="nav-btn-primary">Register ▾</button>
+                <div class="dropdown-content">
+                    <a href="{{ url_for('auth.register') }}" class="dropdown-item">🎓 Student Register</a>
+                    <div class="dropdown-divider"></div>
+                    <a href="{{ url_for('faculty_auth.register') }}" class="dropdown-item">👨‍🏫 Faculty Register</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Hero -->
+    <main class="pt-48 pb-32 px-6 max-w-5xl mx-auto flex flex-col items-center text-center relative z-10">
+        <div class="feature-badge">✦ The Future of Learning is Here</div>
+        
+        <h1 class="text-6xl md:text-8xl font-bold leading-tight mb-8 font-['Syne'] tracking-tight">
+            Experience <br>
+            <span class="gradient-text font-normal">Intelligent Education</span>
+        </h1>
+        
+        <p class="text-lg md:text-xl text-[var(--muted2)] max-w-2xl mx-auto mb-12 leading-relaxed">
+            Akshara Academy merges world-class pedagogy with cutting-edge AI. Experience personalized learning paths, dynamic assessments, and an intelligent assistant designed to elevate your educational journey.
+        </p>
+
+        <div class="flex gap-4">
+            <a href="{{ url_for('auth.register') }}" class="btn-primary text-lg px-8 py-4" style="border-radius: 100px;">Get Started Now ✦</a>
+            <a href="{{ url_for('auth.login') }}" class="btn-secondary text-lg px-8 py-4" style="border-radius: 100px;">Sign In</a>
+        </div>
+    </main>
+
+    <!-- Features Section -->
+    <section class="py-24 px-6 border-t border-[var(--border)] bg-[var(--card)] relative z-10">
+        <div class="max-w-7xl mx-auto text-center">
+            <h2 class="text-4xl font-bold mb-16 font-['Cormorant_Garamond']">Powered by Advanced Technologies</h2>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8 text-left">
+                <div class="p-8 rounded-3xl bg-[var(--card2)] border border-[var(--border)] hover:border-[var(--border2)] transition-colors">
+                    <div class="text-4xl mb-4">🧠</div>
+                    <h4 class="text-xl font-bold mb-3">AI-Powered Content</h4>
+                    <p class="text-[var(--muted2)] text-sm">Automatically generate interactive quizzes, flashcards, and mind maps directly from syllabus texts or YouTube transcripts.</p>
+                </div>
+                
+                <div class="p-8 rounded-3xl bg-[var(--card2)] border border-[var(--border)] hover:border-[var(--border2)] transition-colors">
+                    <div class="text-4xl mb-4">📊</div>
+                    <h4 class="text-xl font-bold mb-3">Interactive Visual Dashboard</h4>
+                    <p class="text-[var(--muted2)] text-sm">Monitor student progression, analyze grade distributions, and track module completion rates through an elegant, interactive interface.</p>
+                </div>
+
+                <div class="p-8 rounded-3xl bg-[var(--card2)] border border-[var(--border)] hover:border-[var(--border2)] transition-colors">
+                    <div class="text-4xl mb-4">💬</div>
+                    <h4 class="text-xl font-bold mb-3">Intelligent AI Assistant</h4>
+                    <p class="text-[var(--muted2)] text-sm">A dedicated ChatGPT-style interface built directly into the dashboard for seamlessly drafting assignments and course planning.</p>
+                </div>
+                
+                <div class="p-8 rounded-3xl bg-[var(--card2)] border border-[var(--border)] hover:border-[var(--border2)] transition-colors">
+                    <div class="text-4xl mb-4">🎯</div>
+                    <h4 class="text-xl font-bold mb-3">Personalized Learning Paths</h4>
+                    <p class="text-[var(--muted2)] text-sm">Adaptive learning routes that customize course modules based on student performance and real-time comprehension metrics.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="py-10 text-center border-t border-[var(--border)] text-[var(--muted)] text-sm font-['JetBrains_Mono']">
+        © 2026 Akshara Academy. Crafted for Excellence.
+    </footer>
+
+</body>
+</html>

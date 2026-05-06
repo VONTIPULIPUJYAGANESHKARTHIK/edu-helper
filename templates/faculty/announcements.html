@@ -1,0 +1,46 @@
+{% extends "faculty/base_faculty.html" %}
+{% block content %}
+<div class="section-head" style="margin-bottom:24px">
+    <div>
+        <div class="section-hed">Announcements</div>
+        <div class="section-sub">Post important updates for all students</div>
+    </div>
+</div>
+
+<!-- Create -->
+<div style="background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px;margin-bottom:28px">
+    <div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;margin-bottom:16px">Post New Announcement</div>
+    <form method="POST" action="{{ url_for('faculty.announcements') }}">
+        <div class="auth-field">
+            <label class="auth-label">Title</label>
+            <input type="text" name="title" class="auth-input" placeholder="e.g. Assignment deadline extended" required>
+        </div>
+        <div class="auth-field">
+            <label class="auth-label">Message</label>
+            <textarea name="content" class="auth-input" rows="3" placeholder="Write your announcement…" style="resize:vertical;min-height:80px" required></textarea>
+        </div>
+        <button type="submit" class="btn-primary">📢 Post Announcement</button>
+    </form>
+</div>
+
+<!-- List -->
+{% if announcements %}
+<div style="display:flex;flex-direction:column;gap:12px">
+    {% for a in announcements %}
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px 22px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+            <span style="font-size:16px">📢</span>
+            <div style="font-weight:700;font-size:15px;color:var(--orange)">{{ a.title }}</div>
+            <span style="margin-left:auto;font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--muted)">{{ a.created_at.strftime('%d %b %Y, %I:%M %p') }}</span>
+        </div>
+        <div style="font-size:13px;color:var(--muted2);line-height:1.7;padding-left:26px">{{ a.message }}</div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div style="text-align:center;padding:40px 20px;color:var(--muted)">
+    <div style="font-size:42px;margin-bottom:10px">📢</div>
+    <div>No announcements yet.</div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,27 @@
+.gcloudignore
+.git
+.gitignore
+
+# Python
+.venv/
+env/
+venv/
+ENV/
+bin/
+lib/
+share/
+include/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environment variables
+.env
+
+# MacOS
+.DS_Store
+
+# Do NOT ignore app.yaml as it is needed for deployment
+# app.yaml 
+# cloudbuild.yaml

@@ -1,0 +1,69 @@
+{% extends "faculty/base_faculty.html" %}
+{% block content %}
+<div class="section-head" style="margin-bottom:24px">
+    <div>
+        <div class="section-hed">Live Classes</div>
+        <div class="section-sub">Schedule and manage Google Meet sessions</div>
+    </div>
+</div>
+
+<!-- Create Meeting Form -->
+<div style="background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px;margin-bottom:28px">
+    <div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;margin-bottom:16px">Schedule New
+        Session</div>
+    <form method="POST" action="{{ url_for('faculty.create_meeting') }}"
+        style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="auth-field" style="margin-bottom:0">
+            <label class="auth-label">Session Title</label>
+            <input type="text" name="title" class="auth-input" placeholder="e.g. Computer Science Lecture 5" required>
+        </div>
+        <div class="auth-field" style="margin-bottom:0">
+            <label class="auth-label">Google Meet Link</label>
+            <input type="url" name="meet_link" class="auth-input" placeholder="https://meet.google.com/..." required>
+        </div>
+        <div class="auth-field" style="margin-bottom:0">
+            <label class="auth-label">Date & Time</label>
+            <input type="datetime-local" name="scheduled_at" class="auth-input" required>
+        </div>
+        <div class="auth-field" style="margin-bottom:0">
+            <label class="auth-label">Duration (min)</label>
+            <input type="number" name="duration" class="auth-input" value="60" min="15">
+        </div>
+        <div style="display:flex;align-items:flex-end">
+            <button type="submit" class="btn-primary" style="width:100%;justify-content:center">Schedule Meeting
+                📹</button>
+        </div>
+    </form>
+</div>
+
+<!-- Meetings List -->
+{% if meetings %}
+<div style="display:flex;flex-direction:column;gap:12px">
+    {% for m in meetings %}
+    <div
+        style="display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px 20px">
+        <div
+            style="width:44px;height:44px;border-radius:12px;background:rgba(96,165,250,0.1);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">
+            📹</div>
+        <div style="flex:1">
+            <div style="font-weight:700;font-size:14px;color:var(--text)">{{ m.topic }}</div>
+            <div style="font-size:12px;color:var(--muted2)">{{ m.schedule.strftime('%d %b %Y, %I:%M %p') }}</div>
+        </div>
+        <a href="{{ m.meeting_link }}" target="_blank"
+            style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:700;background:rgba(96,165,250,0.1);border:1px solid rgba(96,165,250,0.2);color:var(--blue);cursor:pointer;text-decoration:none;font-family:'Syne',sans-serif">Join
+            →</a>
+        <form method="POST" action="{{ url_for('faculty.delete_meeting', meeting_id=m.meeting_id) }}" style="margin:0"
+            onsubmit="return confirm('Delete this meeting?')">
+            <button type="submit"
+                style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:700;background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.2);color:var(--rose);cursor:pointer;font-family:'Syne',sans-serif">Delete</button>
+        </form>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div style="text-align:center;padding:40px 20px;color:var(--muted)">
+    <div style="font-size:42px;margin-bottom:10px">📹</div>
+    <div>No meetings scheduled yet.</div>
+</div>
+{% endif %}
+{% endblock %}

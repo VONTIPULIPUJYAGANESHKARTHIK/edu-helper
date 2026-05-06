@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="section-head" style="margin-bottom:28px">
+    <div>
+        <div class="section-hed">My Course Plan</div>
+        <div class="section-sub">Your personalized roadmap to success</div>
+    </div>
+</div>
+
+<div class="paths-grid">
+    {% for module in recommended_modules %}
+    <a href="{{ url_for('courses.view_module', module_id=module.module_id) }}" class="path-card">
+        <div class="path-accent-line"></div>
+        <div class="path-icon-wrap">{% if module.category == 'Mathematics' %}➗{% elif module.category == 'Science' %}🔬{% elif module.category == 'History' %}🏛️{% else %}🚀{% endif %}</div>
+        <div class="path-info">
+            <div class="path-name">{{ module.title }}</div>
+            <div class="path-desc">Up next in your learning journey. This module is perfectly tailored to your current progress.</div>
+            <div class="path-meta">
+                <div class="path-meta-item">⏱ {{ module.duration_minutes }}m</div>
+                <div class="path-meta-item">🎯 {{ module.difficulty }}</div>
+                <div class="path-meta-item">📁 {{ module.category }}</div>
+            </div>
+            <div class="path-prog-row">
+                <div class="path-prog-track">
+                    {% if progress.get(module.module_id) == 'completed' %}
+                    <div class="path-prog-fill" style="width:100%;background:linear-gradient(90deg,var(--teal),var(--gold))"></div>
+                    {% elif progress.get(module.module_id) == 'started' %}
+                    <div class="path-prog-fill" style="width:50%;background:linear-gradient(90deg,var(--gold),var(--warning))"></div>
+                    {% else %}
+                    <div class="path-prog-fill" style="width:0%;background:linear-gradient(90deg,var(--blue),var(--teal))"></div>
+                    {% endif %}
+                </div>
+                {% if progress.get(module.module_id) == 'completed' %}
+                <div class="path-pct" style="color:var(--teal)">100%</div>
+                {% elif progress.get(module.module_id) == 'started' %}
+                <div class="path-pct" style="color:var(--gold)">50%</div>
+                {% else %}
+                <div class="path-pct" style="color:var(--muted)">0%</div>
+                {% endif %}
+            </div>
+        </div>
+    </a>
+    {% endfor %}
+
+    {% if not recommended_modules %}
+    <div class="path-card" style="grid-column:1/-1;text-align:center;display:block;padding:60px">
+        <div style="font-size:40px;margin-bottom:10px">🎉</div>
+        <div class="path-name">You're all caught up!</div>
+        <div class="path-desc">You have completed all recommended modules. Check the catalog for more.</div>
+        <a href="{{ url_for('courses.catalog') }}" class="btn-primary mt-4" style="display:inline-flex">Browse Catalog</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

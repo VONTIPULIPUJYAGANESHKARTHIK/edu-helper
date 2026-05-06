@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+/* Module view specific extras */
+.mv-wrap { display:grid; grid-template-columns:1fr 380px; gap:28px; align-items:start; }
+.mv-left { display:flex; flex-direction:column; gap:22px; }
+.mv-right { position:sticky; top:86px; display:flex; flex-direction:column; gap:20px; max-height:calc(100vh - 110px); overflow-y:auto; scrollbar-width:none; }
+.mv-right::-webkit-scrollbar { display:none; }
+
+.video-shell { background:var(--card); border:1px solid var(--border); border-radius:24px; overflow:hidden; box-shadow:0 32px 80px rgba(0,0,0,0.5); }
+.video-ratio { position:relative; width:100%; padding-top:56.25%; background:#000; }
+.video-ratio iframe { position:absolute; top:0;left:0;width:100%;height:100%; border:none; }
+
+.mv-meta { padding:0 4px; }
+.mv-cat { font-size:10px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:2px;color:var(--gold);margin-bottom:8px; }
+.mv-title { font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:700;letter-spacing:-0.5px;line-height:1.1;color:var(--text);margin-bottom:12px; }
+.mv-actions { display:flex;gap:10px;margin-top:16px; }
+.mv-prog-btn { display:flex;align-items:center;gap:8px;padding:11px 20px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.2s;border:none;font-family:'Syne',sans-serif; }
+.btn-muted { background:rgba(255,255,255,0.05);border:1px solid var(--border2);color:var(--text); }
+.btn-muted:hover { background:rgba(255,255,255,0.1); }
+.btn-success { background:rgba(61,232,200,0.1);border:1px solid rgba(61,232,200,0.25);color:var(--teal); }
+.btn-success:hover { background:var(--teal);color:#000; }
+
+.ai-panel { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:22px; }
+.ai-panel-head { display:flex;align-items:center;justify-content:space-between;margin-bottom:16px; }
+.ai-panel-title { font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:10px; }
+.ai-panel-ico { width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px; }
+.ico-gold { background:rgba(232,201,122,0.12); }
+.ico-rose { background:rgba(255,107,157,0.12); }
+.ico-teal { background:rgba(61,232,200,0.12); }
+
+.ai-btn { display:flex;align-items:center;gap:7px;padding:9px 16px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;transition:all 0.2s;border:none;font-family:'Syne',sans-serif;background:rgba(232,201,122,0.1);border:1px solid rgba(232,201,122,0.2);color:var(--gold); }
+.ai-btn:hover { background:var(--gold);color:#000; }
+.ai-btn:disabled { opacity:0.5;cursor:not-allowed; }
+
+.ai-output { font-size:13px;line-height:1.7;color:var(--muted2);max-height:26vh;overflow-y:auto;scrollbar-width:thin; }
+.ai-output-wrap { margin-top:14px;background:rgba(255,255,255,0.025);border:1px solid var(--border);border-radius:14px;padding:16px; }
+.ai-placeholder { text-align:center;padding:28px;color:var(--muted); font-size:13px; }
+
+/* Chatbot */
+.chat-shell { background:var(--card); border:1px solid var(--border); border-radius:20px; display:flex;flex-direction:column;overflow:hidden; }
+.chat-header { padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px; }
+.chat-av { width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--lavender),var(--rose));display:flex;align-items:center;justify-content:center;font-size:16px;position:relative; }
+.chat-av::after { content:'';position:absolute;bottom:0;right:0;width:10px;height:10px;background:var(--success);border:2px solid var(--card);border-radius:50%; }
+.chat-window { flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;min-height:220px;max-height:calc(100vh - 480px);scrollbar-width:thin; }
+.chat-bubble { max-width:85%;font-size:13px;line-height:1.6;padding:11px 15px;border-radius:16px;animation:fadeInMsg 0.2s ease; }
+@keyframes fadeInMsg{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.bubble-ai { background:var(--card2);border:1px solid var(--border);border-radius:16px 16px 16px 4px;color:var(--text); }
+.bubble-user { background:linear-gradient(135deg,rgba(232,201,122,0.15),rgba(61,232,200,0.08));border:1px solid rgba(232,201,122,0.2);border-radius:16px 16px 4px 16px;color:var(--text);margin-left:auto; }
+.chat-ai-row { display:flex;align-items:flex-end;gap:10px; }
+.chat-ai-av { width:28px;height:28px;border-radius:8px;background:rgba(167,139,250,0.15);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0; }
+.chat-footer { padding:14px 16px;border-top:1px solid var(--border);display:flex;gap:10px; }
+.chat-input { flex:1;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px 14px;color:var(--text);font-size:13px;outline:none;font-family:'Syne',sans-serif;transition:border-color 0.2s; }
+.chat-input:focus { border-color:rgba(232,201,122,0.3); }
+.chat-input::placeholder { color:var(--muted); }
+.send-btn { width:38px;height:38px;border-radius:10px;background:var(--gold);color:#000;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all 0.2s;font-family:'Syne',sans-serif;font-weight:700;flex-shrink:0; }
+.send-btn:hover { background:var(--gold2);transform:translateY(-1px); }
+</style>
+
+<!-- Back Nav -->
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+    <a href="{{ url_for('courses.catalog') }}" style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted2);text-decoration:none;transition:color 0.2s;font-weight:600;" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--muted2)'">
+        ← Back to Catalog
+    </a>
+    <div style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;">{{ module.category }} / {{ module.difficulty }}</div>
+</div>
+
+<div class="mv-wrap">
+    <!-- LEFT COLUMN -->
+    <div class="mv-left">
+        <!-- Video -->
+        <div class="video-shell">
+            <div class="video-ratio">
+                <iframe src="https://www.youtube.com/embed/{{ youtube_embed_id }}?rel=0&modestbranding=1" allowfullscreen></iframe>
+            </div>
+        </div>
+
+        <!-- Title & Actions -->
+        <div class="mv-meta">
+            <div class="mv-cat">{{ module.category }}</div>
+            <div class="mv-title">{{ module.title }}</div>
+            <div style="font-size:13px;color:var(--muted2);margin-bottom:4px;">⏱ {{ module.duration_minutes }} minutes · {{ module.difficulty }}</div>
+            <div class="mv-actions">
+                <button onclick="updateProgress('started')" class="mv-prog-btn btn-muted">▷ Mark Started</button>
+                <button onclick="updateProgress('completed')" class="mv-prog-btn btn-success">✓ Mark Completed</button>
+            </div>
+        </div>
+
+        <!-- Detailed AI Notes -->
+        <div class="ai-panel">
+            <div class="ai-panel-head">
+                <div class="ai-panel-title">
+                    <div class="ai-panel-ico ico-gold">📝</div>
+                    Detailed AI Notes
+                </div>
+                <button id="generateNotesBtn" class="ai-btn">✦ Generate Notes</button>
+            </div>
+            <div id="notesPlaceholder" class="ai-placeholder">
+                Click "Generate Notes" to let AI create structured study notes from this video.
+            </div>
+            <div id="notesOutput" class="ai-output" style="display:none;"></div>
+        </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="mv-right">
+
+        <!-- AI Summary -->
+        <div class="ai-panel">
+            <div class="ai-panel-head">
+                <div class="ai-panel-title">
+                    <div class="ai-panel-ico ico-rose">⚡</div>
+                    AI Quick Summary
+                </div>
+                <button id="summarizeBtn" class="ai-btn">Generate</button>
+            </div>
+            <div id="sumPlaceholder" class="ai-placeholder" style="padding:16px 0;">
+                Get a quick AI-powered video overview.
+            </div>
+            <div id="summaryOutput" class="ai-output" style="display:none;">
+                <div class="ai-output-wrap" id="summaryWrap"></div>
+            </div>
+        </div>
+
+        <!-- Course Tutor AI -->
+        <div class="chat-shell">
+            <div class="chat-header">
+                <div class="chat-av">🤖</div>
+                <div>
+                    <div style="font-size:14px;font-weight:700;color:var(--text);">Course Tutor AI</div>
+                    <div style="font-size:11px;color:var(--success);font-family:'JetBrains Mono',monospace;">● Online · Ready to help</div>
+                </div>
+            </div>
+            <div id="chat-window" class="chat-window">
+                <div class="chat-ai-row">
+                    <div class="chat-ai-av">🤖</div>
+                    <div class="chat-bubble bubble-ai">
+                        Hello! I'm your tutor for <strong>{{ module.title }}</strong>. Ask me anything about this topic — I'll explain it simply!
+                    </div>
+                </div>
+            </div>
+            <div class="chat-footer">
+                <input type="text" id="chat-input" class="chat-input" placeholder="Ask your doubt...">
+                <button id="send-btn" class="send-btn">↑</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const currentModuleId = {{ module.module_id }};
+    const courseTitle = "{{ module.title }}";
+
+    // Progress
+    async function updateProgress(status) {
+        await fetch('/courses/update_progress', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ module_id: currentModuleId, status: status })
+        });
+        showToast('teal', status === 'completed' ? '🏆' : '▶', status === 'completed' ? 'Completed!' : 'Started!', '{{ module.title }}'.substring(0, 40), '');
+        setTimeout(() => location.reload(), 1500);
+    }
+
+    // AI Summarizer
+    document.getElementById('summarizeBtn').addEventListener('click', async function() {
+        const btn = this;
+        const out = document.getElementById('summaryOutput');
+        const wrap = document.getElementById('summaryWrap');
+        const placeholder = document.getElementById('sumPlaceholder');
+        btn.textContent = 'Analyzing...';
+        btn.disabled = true;
+        placeholder.style.display = 'none';
+        out.style.display = 'block';
+        wrap.innerHTML = `<div style="height:60px;background:rgba(255,255,255,0.05);border-radius:10px;animation:pulse 1.5s infinite"></div>`;
+        try {
+            const res = await fetch('/api/ai/summarize', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ module_id: currentModuleId })
+            });
+            const data = await res.json();
+            wrap.innerHTML = res.ok ? data.summary : `<span style="color:var(--rose)">${data.error}</span>`;
+        } catch (e) {
+            wrap.innerHTML = `<span style="color:var(--rose)">Connection error.</span>`;
+        } finally {
+            btn.textContent = 'Regenerate';
+            btn.disabled = false;
+        }
+    });
+
+    // AI Notes
+    document.getElementById('generateNotesBtn').addEventListener('click', async function() {
+        const btn = this;
+        const out = document.getElementById('notesOutput');
+        const placeholder = document.getElementById('notesPlaceholder');
+        btn.textContent = 'Generating...';
+        btn.disabled = true;
+        placeholder.style.display = 'none';
+        out.style.display = 'block';
+        out.innerHTML = `<div style="height:80px;background:rgba(255,255,255,0.04);border-radius:12px;animation:pulse 1.5s infinite"></div>`;
+        try {
+            const res = await fetch('/api/ai/notes', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ module_id: currentModuleId })
+            });
+            const data = await res.json();
+            out.innerHTML = res.ok
+                ? `<div class="ai-output-wrap">${data.notes}</div>`
+                : `<div style="color:var(--rose);padding:10px">${data.error}</div>`;
+        } catch (e) {
+            out.innerHTML = `<div style="color:var(--rose);padding:10px">Connection error.</div>`;
+        } finally {
+            btn.textContent = 'Regenerate ✦';
+            btn.disabled = false;
+        }
+    });
+
+    // Chatbot
+    document.getElementById('send-btn').addEventListener('click', async () => {
+        const input = document.getElementById('chat-input');
+        const chatWindow = document.getElementById('chat-window');
+        const query = input.value.trim();
+        if (!query) return;
+
+        chatWindow.innerHTML += `
+        <div style="display:flex;justify-content:flex-end;">
+            <div class="chat-bubble bubble-user">${query}</div>
+        </div>`;
+        input.value = '';
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+
+        const loadId = 'load-' + Date.now();
+        chatWindow.innerHTML += `
+        <div id="${loadId}" class="chat-ai-row">
+            <div class="chat-ai-av">🤖</div>
+            <div class="chat-bubble bubble-ai" style="display:flex;gap:5px;align-items:center;">
+                <span style="width:6px;height:6px;background:var(--muted2);border-radius:50%;animation:pulse 1s infinite"></span>
+                <span style="width:6px;height:6px;background:var(--muted2);border-radius:50%;animation:pulse 1s 0.15s infinite"></span>
+                <span style="width:6px;height:6px;background:var(--muted2);border-radius:50%;animation:pulse 1s 0.3s infinite"></span>
+            </div>
+        </div>`;
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+
+        try {
+            const response = await fetch('/api/ai/chatbot', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query: query, course_title: courseTitle })
+            });
+            const data = await response.json();
+            document.getElementById(loadId).remove();
+            if (response.ok && data.answer) {
+                chatWindow.innerHTML += `
+                <div class="chat-ai-row">
+                    <div class="chat-ai-av">🤖</div>
+                    <div class="chat-bubble bubble-ai">${data.answer}</div>
+                </div>`;
+            } else {
+                chatWindow.innerHTML += `
+                <div class="chat-ai-row">
+                    <div class="chat-ai-av">🤖</div>
+                    <div class="chat-bubble bubble-ai"><span style="color:var(--rose)">${data.error || "An unexpected error occurred."}</span></div>
+                </div>`;
+            }
+        } catch (error) {
+            const el = document.getElementById(loadId);
+            if(el) el.querySelector('.chat-bubble').innerHTML = `<span style="color:var(--rose)">Error connecting to server.</span>`;
+        }
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    });
+
+    document.getElementById('chat-input').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') document.getElementById('send-btn').click();
+    });
+</script>
+{% endblock %}

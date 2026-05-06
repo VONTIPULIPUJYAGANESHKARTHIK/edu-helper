@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty — Akshara Academy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/akshara.css') }}">
+    <script>
+        if (localStorage.getItem('akshara-theme') === 'light') {
+            document.documentElement.classList.add('light-theme');
+            window.addEventListener('DOMContentLoaded', () => document.body.classList.add('light-theme'));
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='js/akshara.js') }}" defer></script>
+</head>
+<body class="akshara-theme">
+    <div class="app">
+        <aside class="sidebar">
+            <div class="sidebar-glow"></div>
+
+            <div class="logo-area">
+                <div class="logo-row">
+                    <div class="logo-gem">🎓</div>
+                    <div>
+                        <div class="logo-name">Akshara</div>
+                        <div class="logo-tagline">Faculty Portal</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="padding:16px 20px 0">
+                <div class="user-card">
+                    <div class="user-row">
+                        <div class="avatar-ring" style="background:linear-gradient(135deg,var(--orange),var(--orange-dark))">{{ current_user.name[:2].upper() }}</div>
+                        <div>
+                            <div class="user-name-text">{{ current_user.name }}</div>
+                            <div class="user-rank" style="color:var(--muted2)">🎓 Faculty · {{ current_user.specialization }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="nav-wrap">
+                <div class="nav-group-label">Manage</div>
+                <a href="{{ url_for('faculty.dashboard') }}" class="nav-item {% if request.endpoint == 'faculty.dashboard' %}active{% endif %}">
+                    <span class="nav-icon">⬡</span> Dashboard
+                </a>
+                <a href="{{ url_for('faculty.courses') }}" class="nav-item {% if request.endpoint in ['faculty.courses','faculty.create_course','faculty.edit_course'] %}active{% endif %}">
+                    <span class="nav-icon">◈</span> My Courses
+                </a>
+                <a href="{{ url_for('faculty.assignments') }}" class="nav-item {% if request.endpoint in ['faculty.assignments','faculty.create_assignment','faculty.view_submissions'] %}active{% endif %}">
+                    <span class="nav-icon">📝</span> Assignments
+                </a>
+                <a href="{{ url_for('faculty.meetings') }}" class="nav-item {% if request.endpoint == 'faculty.meetings' %}active{% endif %}">
+                    <span class="nav-icon">📹</span> Live Classes
+                </a>
+                <a href="{{ url_for('faculty.students') }}" class="nav-item {% if request.endpoint == 'faculty.students' %}active{% endif %}">
+                    <span class="nav-icon">👥</span> Students
+                </a>
+                <a href="{{ url_for('faculty.announcements') }}" class="nav-item {% if request.endpoint == 'faculty.announcements' %}active{% endif %}">
+                    <span class="nav-icon">📢</span> Announcements
+                </a>
+                <a href="{{ url_for('faculty.assistant') }}" class="nav-item {% if request.endpoint == 'faculty.assistant' %}active{% endif %}">
+                    <span class="nav-icon">✦</span> AI Assistant
+                </a>
+
+                <div class="nav-group-label">Account</div>
+                <a href="{{ url_for('faculty.profile') }}" class="nav-item {% if request.endpoint == 'faculty.profile' %}active{% endif %}">
+                    <span class="nav-icon">👤</span> My Profile
+                </a>
+                <a href="{{ url_for('faculty_auth.logout') }}" class="nav-item" style="color:var(--rose)">
+                    <span class="nav-icon">◉</span> Sign Out
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div style="padding:16px;background:var(--card);border:1px solid var(--border);border-radius:14px;font-size:12px;color:var(--muted2);text-align:center;line-height:1.6;">
+                    🎓 <strong>Faculty Portal</strong><br>Empower your students.
+                </div>
+            </div>
+        </aside>
+
+        <main class="main">
+            <div class="topbar">
+                <div class="topbar-title">Good {{ greeting }}, <span>{{ current_user.name.split()[0] }}</span></div>
+                <div style="flex:1"></div>
+                <div class="topbar-btn" id="themeToggleBtn" title="Toggle Theme">🌓</div>
+                
+                <!-- Notification Dropdown -->
+                <div class="notification-wrapper">
+                    <div class="topbar-btn" id="notif-btn" onclick="toggleNotifications()">
+                        🔔
+                        {% if unread_count > 0 %}
+                        <span class="notif-badge">{{ unread_count }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="notif-dropdown" id="notif-dropdown">
+                        <div class="notif-header">Notifications</div>
+                        <div class="notif-list">
+                            {% if notifications %}
+                                {% for n in notifications %}
+                                <div class="notif-item {% if not n.is_read %}unread{% endif %}" onclick="markAsRead({{ n.id }}, '{{ n.link }}')">
+                                    <div class="notif-title">{{ n.title }}</div>
+                                    <div class="notif-msg">{{ n.message }}</div>
+                                    <div class="notif-time">{{ n.created_at.strftime('%b %d, %I:%M %p') }}</div>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <div style="padding: 20px; text-align: center; color: var(--muted2); font-size: 13px;">No new notifications</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content">
+                {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                <div style="background:rgba(74,222,128,0.08);border:1px solid rgba(74,222,128,0.2);border-radius:14px;padding:14px 20px;margin-bottom:20px;font-size:13px;color:var(--green)">
+                    {% for msg in messages %}{{ msg }}<br>{% endfor %}
+                </div>
+                {% endif %}
+                {% endwith %}
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+</body>
+</html>

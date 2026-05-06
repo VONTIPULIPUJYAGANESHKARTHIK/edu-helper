@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="section-head" style="margin-bottom:28px">
+    <div>
+        <div class="section-hed">My Progress & Schedule</div>
+        <div class="section-sub">Detailed learning analytics and study planning</div>
+    </div>
+</div>
+
+<div class="stats-row" style="margin-bottom:36px">
+    <div class="stat-card sc-gold">
+        <div class="stat-icon si-gold">📊</div>
+        <div class="stat-val" style="color:var(--gold)">{{ avg_completion }}%</div>
+        <div class="stat-lbl">Average Completion</div>
+        <div class="stat-trend trend-up">{{ completed_modules }} of {{ total_modules }} modules</div>
+    </div>
+    <div class="stat-card sc-teal">
+        <div class="stat-icon si-teal">🤖</div>
+        <div class="stat-val" style="color:var(--teal)">{{ saved_items }}</div>
+        <div class="stat-lbl">AI Items Saved</div>
+        <div class="stat-trend trend-up">Quizzes, cards & maps</div>
+    </div>
+    <div class="stat-card sc-rose">
+        <div class="stat-icon si-rose">📝</div>
+        <div class="stat-val" style="color:var(--rose)">{{ assignments_done }}</div>
+        <div class="stat-lbl">Assignments Done</div>
+        <div class="stat-trend trend-up">Total submitted</div>
+    </div>
+    <div class="stat-card sc-blue">
+        <div class="stat-icon si-blue">🏅</div>
+        <div class="stat-val" style="color:var(--blue)">{{ total_study_hours }}h</div>
+        <div class="stat-lbl">Total Study Time</div>
+        <div class="stat-trend trend-up">Estimated from modules</div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+    <!-- Heatmap -->
+    <div class="activity-card" style="margin-bottom:0">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;margin-bottom:6px">Learning
+            Heatmap</div>
+        <div style="font-size:12px;color:var(--muted2);margin-bottom:20px">Past year of learning activity</div>
+        <div class="heatmap" id="heatmap" style="display:grid;grid-template-columns:repeat(26,1fr);gap:3px"></div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:12px">
+            <span style="font-size:11px;color:var(--muted)">Less</span>
+            <div style="width:12px;height:12px;border-radius:2px;background:rgba(255,255,255,0.04)"></div>
+            <div style="width:12px;height:12px;border-radius:2px;background:rgba(74,222,128,0.2)"></div>
+            <div style="width:12px;height:12px;border-radius:2px;background:rgba(74,222,128,0.4)"></div>
+            <div style="width:12px;height:12px;border-radius:2px;background:rgba(74,222,128,0.65)"></div>
+            <div style="width:12px;height:12px;border-radius:2px;background:rgba(74,222,128,0.9)"></div>
+            <span style="font-size:11px;color:var(--muted)">More</span>
+        </div>
+    </div>
+
+    <!-- Live Calendar / AI Schedule -->
+    <div class="activity-card" style="margin-bottom:0">
+        <div class="flex justify-between items-center mb-6">
+            <div>
+                <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700">AI Study Schedule
+                </div>
+                <div style="font-size:12px;color:var(--muted2)">Plan your upcoming week</div>
+            </div>
+            <button id="generateAiCalBtn" class="btn-primary" style="padding:10px 18px;font-size:12px">Generate AI Plan
+                ✦</button>
+        </div>
+
+        <div id="calendarVisual" class="mb-6">
+            <div class="flex items-center justify-between mb-4">
+                <h4 id="calMonthYear" class="text-white font-bold text-sm uppercase tracking-wider"
+                    style="font-family:'JetBrains Mono',monospace"></h4>
+                <div class="flex gap-2">
+                    <button id="prevMonth"
+                        style="background:transparent;border:1px solid var(--border2);color:var(--text);border-radius:6px;width:24px;height:24px;cursor:pointer">‹</button>
+                    <button id="nextMonth"
+                        style="background:transparent;border:1px solid var(--border2);color:var(--text);border-radius:6px;width:24px;height:24px;cursor:pointer">›</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-7 text-center text-[10px] text-slate-500 mb-2 font-bold uppercase"
+                style="color:var(--muted)">
+                <div>Su</div>
+                <div>Mo</div>
+                <div>Tu</div>
+                <div>We</div>
+                <div>Th</div>
+                <div>Fr</div>
+                <div>Sa</div>
+            </div>
+            <div id="calGrid" class="grid grid-cols-7 text-center gap-1 text-sm font-medium">
+                <!-- JS will populate dates here -->
+            </div>
+        </div>
+
+        <div id="scheduleContainer" class="flex flex-col gap-3 min-h-[150px]">
+            <div class="text-center py-6 border border-dashed border-slate-700/50 rounded-xl"
+                style="background:rgba(255,255,255,0.02)">
+                <p class="text-slate-400 text-sm">Click the button above to let AI analyze your courses and build a
+                    custom 3-day study plan.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="activity-card" style="margin-bottom:32px">
+    <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;margin-bottom:6px">Upcoming Live
+        Classes</div>
+    <div style="font-size:12px;color:var(--muted2);margin-bottom:20px">Join upcoming sessions scheduled by your faculty
+    </div>
+
+    {% if upcoming_meetings %}
+    <div style="display:flex;flex-direction:column;gap:12px">
+        {% for m in upcoming_meetings %}
+        <div
+            style="display:flex;align-items:center;gap:16px;background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:12px;padding:16px">
+            <div
+                style="width:40px;height:40px;border-radius:10px;background:rgba(96,165,250,0.1);display:flex;align-items:center;justify-content:center;font-size:18px">
+                📹</div>
+            <div style="flex:1">
+                <div style="font-weight:700;font-size:14px;color:var(--text)">{{ m.topic }}</div>
+                <div style="font-size:12px;color:var(--muted2)">{{ m.schedule.strftime('%d %b %Y, %I:%M %p') }}</div>
+            </div>
+            <a href="{{ m.meeting_link }}" target="_blank" class="btn-primary"
+                style="font-size:12px;padding:8px 16px;background:linear-gradient(135deg,var(--blue),var(--lavender));border:none">Join
+                Class →</a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div
+        style="text-align:center;padding:30px 20px;color:var(--muted);background:rgba(255,255,255,0.02);border:1px dashed rgba(255,255,255,0.1);border-radius:12px">
+        <div style="font-size:32px;margin-bottom:8px">📹</div>
+        <div style="font-size:13px">No upcoming live classes scheduled right now.</div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    // Heatmap Render
+    const el = document.getElementById('heatmap');
+    if (el) {
+        let cells = '';
+        for (let i = 0; i < 182; i++) { // Half year to fit
+            const r = Math.random();
+            let cls = 'hm-0';
+            if (r > 0.7) cls = r > 0.85 ? r > 0.93 ? r > 0.97 ? 'hm-4' : 'hm-3' : 'hm-2' : 'hm-1';
+            cells += `<div style="width:100%;padding-top:100%;border-radius:3px;background:rgba(255,255,255,0.04)" class="${cls}" title="Day ${i}"></div>`;
+        }
+        el.innerHTML = cells;
+    }
+
+    // Live Calendar Visual
+    const meetingDates = [
+        {% for m in upcoming_meetings %}
+    "{{ m.schedule.strftime('%Y-%m-%d') }}",
+        {% endfor %}
+    ];
+
+    const calMonthYear = document.getElementById('calMonthYear');
+    const calGrid = document.getElementById('calGrid');
+    let currentDate = new Date();
+
+    function renderCalendar() {
+        calGrid.innerHTML = '';
+        const year = currentDate.getFullYear();
+        const month = currentDate.getMonth();
+
+        calMonthYear.textContent = currentDate.toLocaleString('default', { month: 'long', year: 'numeric' });
+
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        const today = new Date();
+        const isCurrentMonth = today.getMonth() === month && today.getFullYear() === year;
+
+        // Blanks for first row
+        for (let i = 0; i < firstDay; i++) {
+            calGrid.innerHTML += `<div class="p-2"></div>`;
+        }
+
+        // Days
+        for (let i = 1; i <= daysInMonth; i++) {
+            let style = "padding:8px;border-radius:8px;transition:all 0.2s;cursor:pointer;position:relative;";
+            const currentDateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+            const hasMeeting = meetingDates.includes(currentDateStr);
+
+            if (isCurrentMonth && i === today.getDate()) {
+                style += "background:var(--orange);color:#fff;font-weight:bold;";
+            } else if (isCurrentMonth && i > today.getDate() && i <= today.getDate() + 3) {
+                style += "border:1px solid var(--green);color:var(--green);background:rgba(74,222,128,0.08);";
+            } else if (hasMeeting) {
+                style += "border:1px solid var(--blue);color:var(--blue);background:rgba(96,165,250,0.08);";
+            } else {
+                style += "color:var(--text);";
+            }
+
+            let indicator = hasMeeting ? `<div style="position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:#60A5FA;box-shadow:0 0 4px #60A5FA;"></div>` : '';
+
+            calGrid.innerHTML += `<div style="${style}" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='${isCurrentMonth && i === today.getDate() ? 'var(--orange)' : (isCurrentMonth && i > today.getDate() && i <= today.getDate() + 3) ? 'rgba(74,222,128,0.08)' : hasMeeting ? 'rgba(96,165,250,0.08)' : 'transparent'}'">${i}${indicator}</div>`;
+        }
+    }
+
+    document.getElementById('prevMonth').addEventListener('click', () => {
+        currentDate.setMonth(currentDate.getMonth() - 1);
+        renderCalendar();
+    });
+
+    document.getElementById('nextMonth').addEventListener('click', () => {
+        currentDate.setMonth(currentDate.getMonth() + 1);
+        renderCalendar();
+    });
+
+    renderCalendar();
+
+    // AI Schedule Logic
+    const genAiCalBtn = document.getElementById('generateAiCalBtn');
+    if (genAiCalBtn) {
+        genAiCalBtn.addEventListener('click', async function () {
+            const container = document.getElementById('scheduleContainer');
+            this.innerHTML = `Generating...`;
+            this.disabled = true;
+
+            container.innerHTML = `
+                <div class="space-y-4 animate-pulse">
+                    <div style="height:60px;background:rgba(255,255,255,0.05);border-radius:12px;width:100%"></div>
+                    <div style="height:60px;background:rgba(255,255,255,0.05);border-radius:12px;width:100%"></div>
+                </div>`;
+
+            try {
+                const res = await fetch('/api/ai/schedule');
+                const data = await res.json();
+                container.innerHTML = res.ok ? `<div style="font-size:13px;line-height:1.6;color:var(--text)">${data.schedule_html}</div>` : `<div style="color:var(--rose)">${data.error}</div>`;
+            } catch (e) {
+                container.innerHTML = `<div style="color:var(--rose)">Connection failed. Please try again.</div>`;
+            } finally {
+                this.innerHTML = `Regenerate ✦`;
+                this.disabled = false;
+                showToast('teal', '📅', 'Schedule Generated', 'AI has customized a path for you.', '');
+            }
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,6 @@
+steps:
+- name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+  entrypoint: 'gcloud'
+  args: ['app', 'deploy', 'app.yaml', '--quiet', '--verbosity=debug']
+timeout: '1600s'
+

@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- Hero -->
+<div class="hero">
+    <div class="hero-grid-lines"></div>
+    <div class="hero-orb-1" style="background:radial-gradient(circle,rgba(249,115,22,0.09) 0%,transparent 65%)"></div>
+    <div class="hero-orb-2" style="background:radial-gradient(circle,rgba(74,222,128,0.06) 0%,transparent 70%)"></div>
+    <div class="hero-left">
+        <div class="hero-chip"><div class="chip-dot"></div> Good {{ get_greeting() }}, {{ current_user.name.split()[0] }}</div>
+        <div class="hero-title">Learn, Grow &<br><span class="italic">Achieve</span> More<br>Every Day</div>
+        <div class="hero-subtitle">Your AI-powered learning companion. Track progress, generate smart summaries, and get instant help from your course tutor.</div>
+        <div class="hero-actions">
+            <a href="{{ url_for('courses.catalog') }}" class="btn-primary">Browse Courses ✦</a>
+            <a href="{{ url_for('dashboard.plan') }}" class="btn-secondary">My Plan →</a>
+        </div>
+    </div>
+    <div class="hero-right">
+        <div class="hero-stat-row">
+            <div class="h-stat">
+                <div class="h-stat-val" style="color:var(--orange)">{{ completed + in_progress }}</div>
+                <div class="h-stat-lbl">Modules</div>
+            </div>
+            <div class="h-stat">
+                <div class="h-stat-val" style="color:var(--green)">{{ completed }}</div>
+                <div class="h-stat-lbl">Done</div>
+            </div>
+        </div>
+        <div class="hero-stat-row">
+            <div class="h-stat">
+                <div class="h-stat-val" style="color:var(--orange2)">{{ in_progress }}</div>
+                <div class="h-stat-lbl">In Progress</div>
+            </div>
+            <div class="h-stat">
+                <div class="h-stat-val" style="color:var(--green2)">{{ (completed / (completed + in_progress) * 100) | round | int if (completed + in_progress) > 0 else 0 }}%</div>
+                <div class="h-stat-lbl">Completion</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Row — real data only -->
+<div class="stats-row">
+    <div class="stat-card sc-gold">
+        <div class="stat-icon si-gold">📚</div>
+        <div class="stat-val" style="color:var(--orange)">{{ completed + in_progress }}</div>
+        <div class="stat-lbl">Total Modules</div>
+        <div class="stat-trend trend-up">↑ Keep learning</div>
+    </div>
+    <div class="stat-card sc-teal">
+        <div class="stat-icon si-teal">✅</div>
+        <div class="stat-val" style="color:var(--green)">{{ completed }}</div>
+        <div class="stat-lbl">Completed</div>
+        <div class="stat-trend trend-up">↑ Great progress</div>
+    </div>
+    <div class="stat-card sc-rose">
+        <div class="stat-icon si-rose">⏳</div>
+        <div class="stat-val" style="color:var(--rose)">{{ in_progress }}</div>
+        <div class="stat-lbl">In Progress</div>
+        <div class="stat-trend trend-up">↑ Keep going</div>
+    </div>
+    <div class="stat-card sc-blue">
+        <div class="stat-icon si-blue">🎯</div>
+        <div class="stat-val" style="color:var(--green2)">{{ (completed / (completed + in_progress) * 100) | round | int if (completed + in_progress) > 0 else 0 }}%</div>
+        <div class="stat-lbl">Completion Rate</div>
+        <div class="stat-trend trend-up">↑ You're doing great</div>
+    </div>
+</div>
+
+<!-- Quick Links -->
+<div class="section-head">
+    <div>
+        <div class="section-hed">Quick Actions</div>
+        <div class="section-sub">Jump right into your learning journey</div>
+    </div>
+</div>
+
+<div class="paths-grid" style="grid-template-columns:repeat(2,1fr);margin-bottom:0">
+    <a href="{{ url_for('courses.catalog') }}" class="path-card">
+        <div class="path-accent-line" style="background:linear-gradient(90deg,var(--orange),var(--orange2))"></div>
+        <div class="path-icon-wrap" style="background:rgba(249,115,22,0.1)">🎓</div>
+        <div class="path-info">
+            <div class="path-name">Course Catalog</div>
+            <div class="path-desc">Browse all available modules across your subjects and continue where you left off.</div>
+            <div class="path-meta">
+                <div class="path-meta-item" style="color:var(--orange)">→ Open Library</div>
+            </div>
+        </div>
+    </a>
+    <a href="{{ url_for('dashboard.plan') }}" class="path-card">
+        <div class="path-accent-line" style="background:linear-gradient(90deg,var(--green),var(--green2))"></div>
+        <div class="path-icon-wrap" style="background:rgba(74,222,128,0.1)">🗺️</div>
+        <div class="path-info">
+            <div class="path-name">My Course Plan</div>
+            <div class="path-desc">See your personalized roadmap — the modules recommended for you to tackle next.</div>
+            <div class="path-meta">
+                <div class="path-meta-item" style="color:var(--green)">→ View Plan</div>
+            </div>
+        </div>
+    </a>
+    <a href="{{ url_for('dashboard.schedule') }}" class="path-card">
+        <div class="path-accent-line" style="background:linear-gradient(90deg,var(--green),var(--orange))"></div>
+        <div class="path-icon-wrap" style="background:rgba(74,222,128,0.08)">📅</div>
+        <div class="path-info">
+            <div class="path-name">Schedule & Progress</div>
+            <div class="path-desc">Generate an AI-powered study schedule and see your calendar and learning heatmap.</div>
+            <div class="path-meta">
+                <div class="path-meta-item" style="color:var(--green)">→ View Schedule</div>
+            </div>
+        </div>
+    </a>
+    <a href="{{ url_for('dashboard.tools') }}" class="path-card">
+        <div class="path-accent-line" style="background:linear-gradient(90deg,var(--orange),var(--blue))"></div>
+        <div class="path-icon-wrap" style="background:rgba(96,165,250,0.1)">🛠️</div>
+        <div class="path-info">
+            <div class="path-name">AI Tools</div>
+            <div class="path-desc">Generate quizzes, flashcards, and mind maps powered by AI.</div>
+            <div class="path-meta">
+                <div class="path-meta-item" style="color:var(--blue)">→ Launch Tools</div>
+            </div>
+        </div>
+    </a>
+</div>
+
+<!-- Platform Announcements -->
+{% if recent_announcements %}
+<div class="section-head" style="margin-top:40px">
+    <div>
+        <div class="section-hed">Platform Announcements</div>
+        <div class="section-sub">Important updates from your faculty</div>
+    </div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:12px;margin-bottom:40px">
+    {% for a in recent_announcements %}
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+            <div style="width:36px;height:36px;border-radius:10px;background:rgba(167,139,250,0.1);display:flex;align-items:center;justify-content:center;font-size:16px">📢</div>
+            <div>
+                <div style="font-weight:700;font-size:15px;color:var(--text)">{{ a.faculty.name if a.faculty else 'Platform' }}</div>
+                <div style="font-size:12px;color:var(--muted)">{{ a.created_at.strftime('%d %b %Y') }}</div>
+            </div>
+        </div>
+        <div style="font-size:14px;color:var(--muted2);line-height:1.6;white-space:pre-wrap">{{ a.message }}</div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% endblock %}

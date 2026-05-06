@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="section-head" style="margin-bottom:28px">
+    <div>
+        <div class="section-hed">Course Catalog</div>
+        <div class="section-sub" id="catalogCount">Explore expertly crafted video modules</div>
+    </div>
+</div>
+
+{% for category, modules in grouped_modules.items() %}
+<div class="section-head mt-10">
+    <div>
+        <div class="section-hed" style="font-size:22px">{{ category }}</div>
+        <div class="section-sub">{{ modules|length }} Modules</div>
+    </div>
+</div>
+
+<div class="courses-grid" id="catalogGrid-{{ loop.index }}">
+    {% for module in modules %}
+    <a href="{{ url_for('courses.view_module', module_id=module.module_id) }}" class="cc">
+        <div class="cc-thumb">
+            <span style="position:relative;z-index:1">{% if category == 'Mathematics' %}➗{% elif category == 'Science' %}🔬{% elif category == 'History' %}🏛️{% else %}📚{% endif %}</span>
+            <div class="cc-thumb-overlay"></div>
+            <div class="cc-top-badges">
+                <span class="cc-badge badge-feat">{{ module.difficulty }}</span>
+            </div>
+            <div class="cc-bmark" onclick="event.preventDefault(); showToast('gold','★','Saved!','Course added to your library','')">☆</div>
+        </div>
+        <div class="cc-body">
+            <div class="cc-meta">
+                <span class="cc-cat" style="color:var(--gold)">{{ module.category }}</span>
+                <div class="cc-dot"></div>
+                <span class="cc-level">{{ module.duration_minutes }}m</span>
+            </div>
+            <div class="cc-title">{{ module.title }}</div>
+            <div class="cc-instructor">by <strong>Akshara Faculty</strong></div>
+            <div class="cc-progress">
+                <div class="cc-prog-top">
+                    {% if progress.get(module.module_id) == 'completed' %}
+                    <span class="cc-prog-lbl">Completed</span>
+                    <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--teal)">100%</span>
+                    {% elif progress.get(module.module_id) == 'started' %}
+                    <span class="cc-prog-lbl">In Progress</span>
+                    <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gold)">50%</span>
+                    {% else %}
+                    <span class="cc-prog-lbl">Not started</span>
+                    <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--blue)">0%</span>
+                    {% endif %}
+                </div>
+                <div class="cc-prog-track">
+                    {% if progress.get(module.module_id) == 'completed' %}
+                    <div class="cc-prog-fill" style="width:100%;background:linear-gradient(90deg,var(--teal),var(--gold))"></div>
+                    {% elif progress.get(module.module_id) == 'started' %}
+                    <div class="cc-prog-fill" style="width:50%;background:linear-gradient(90deg,var(--gold),var(--warning))"></div>
+                    {% else %}
+                    <div class="cc-prog-fill" style="width:0%;background:linear-gradient(90deg,var(--blue),var(--teal))"></div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="cc-footer">
+                <div class="cc-info">
+                    <div class="cc-info-item">⏱ {{ module.duration_minutes }} mins</div>
+                </div>
+                {% if progress.get(module.module_id) == 'completed' %}
+                <button class="cc-action-btn btn-teal">Review ▶</button>
+                {% elif progress.get(module.module_id) == 'started' %}
+                <button class="cc-action-btn btn-gold">Continue ▶</button>
+                {% else %}
+                <button class="cc-action-btn btn-rose">Start →</button>
+                {% endif %}
+            </div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% endfor %}
+
+<script>
+    // Animate progress fills
+    setTimeout(()=>{
+        document.querySelectorAll('.cc-prog-fill').forEach(el=>{
+            const w=el.style.width;el.style.width='0';
+            requestAnimationFrame(()=>{el.style.width=w});
+        });
+    }, 100);
+</script>
+{% endblock %}

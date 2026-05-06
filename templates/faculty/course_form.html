@@ -1,0 +1,42 @@
+{% extends "faculty/base_faculty.html" %}
+{% block content %}
+<div class="section-head" style="margin-bottom:28px">
+    <div>
+        <div class="section-hed">{{ 'Edit Module' if module else 'Create New Module' }}</div>
+        <div class="section-sub">{{ 'Update module details below' if module else 'Fill in the details to add a new course module' }}</div>
+    </div>
+</div>
+
+<form method="POST" action="{{ url_for('faculty.edit_course', module_id=module.module_id) if module else url_for('faculty.create_course') }}" style="max-width:600px">
+    <div class="auth-field">
+        <label class="auth-label">Module Title</label>
+        <input type="text" name="title" class="auth-input" value="{{ module.title if module else '' }}" placeholder="e.g. Introduction to SQL" required>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="auth-field">
+            <label class="auth-label">Category / Subject</label>
+            <input type="text" name="category" class="auth-input" value="{{ module.category if module else '' }}" placeholder="e.g. Computer Science" required>
+        </div>
+        <div class="auth-field">
+            <label class="auth-label">Difficulty</label>
+            <select name="difficulty" class="auth-input">
+                <option value="Beginner" {{ 'selected' if module and module.difficulty == 'Beginner' }}>Beginner</option>
+                <option value="Intermediate" {{ 'selected' if module and module.difficulty == 'Intermediate' }}>Intermediate</option>
+                <option value="Advanced" {{ 'selected' if module and module.difficulty == 'Advanced' }}>Advanced</option>
+            </select>
+        </div>
+    </div>
+    <div class="auth-field">
+        <label class="auth-label">Duration (minutes)</label>
+        <input type="number" name="duration" class="auth-input" value="{{ module.duration_minutes if module else 30 }}" min="1">
+    </div>
+    <div class="auth-field">
+        <label class="auth-label">YouTube Video URL</label>
+        <input type="url" name="youtube_url" class="auth-input" value="{{ module.youtube_url if module else '' }}" placeholder="https://www.youtube.com/watch?v=..." required>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:8px">
+        <button type="submit" class="btn-primary">{{ '✦ Update Module' if module else '✦ Create Module' }}</button>
+        <a href="{{ url_for('faculty.courses') }}" class="btn-secondary">Cancel</a>
+    </div>
+</form>
+{% endblock %}

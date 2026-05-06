@@ -1,0 +1,108 @@
+{% extends "faculty/base_faculty.html" %}
+{% block content %}
+<div class="section-head" style="margin-bottom:28px">
+    <div>
+        <div class="section-hed">Good {{ get_greeting() }}, {{ current_user.name.split()[0] }}</div>
+        <div class="section-sub">Overview of your courses, students, and activity</div>
+    </div>
+</div>
+
+<div class="stats-row">
+    <div class="stat-card" style="background:rgba(167,139,250,0.05);border-color:rgba(167,139,250,0.15)">
+        <div class="stat-icon" style="background:rgba(167,139,250,0.1);color:var(--lavender)">📚</div>
+        <div class="stat-val" style="color:var(--lavender)">{{ modules|length }}</div>
+        <div class="stat-lbl">My Courses</div>
+    </div>
+    <div class="stat-card sc-teal">
+        <div class="stat-icon si-teal">👥</div>
+        <div class="stat-val" style="color:var(--green)">{{ total_students }}</div>
+        <div class="stat-lbl">Total Students</div>
+    </div>
+    <div class="stat-card sc-rose">
+        <div class="stat-icon si-rose">📝</div>
+        <div class="stat-val" style="color:var(--rose)">{{ pending_subs }}</div>
+        <div class="stat-lbl">Pending Grades</div>
+    </div>
+    <div class="stat-card sc-blue">
+        <div class="stat-icon si-blue">📹</div>
+        <div class="stat-val" style="color:var(--blue)">{{ upcoming_meetings|length }}</div>
+        <div class="stat-lbl">Upcoming Classes</div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="section-head" style="margin:32px 0 20px">
+    <div>
+        <div class="section-hed">Quick Actions</div>
+    </div>
+</div>
+<div class="paths-grid" style="grid-template-columns:repeat(3,1fr)">
+    <a href="{{ url_for('faculty.create_course') }}" class="path-card">
+        <div class="path-accent-line" style="background:linear-gradient(90deg,var(--lavender),var(--blue))"></div>
+        <div class="path-icon-wrap" style="background:rgba(167,139,250,0.1)">➕</div>
+        <div class="path-info">
+            <div class="path-name">Create Module</div>
+            <div class="path-desc">Add a new course module with video content</div>
+        </div>
+    </a>
+    <a href="{{ url_for('faculty.create_assignment') }}" class="path-card">
+        <div class="path-accent-line" style="background:linear-gradient(90deg,var(--green),var(--green2))"></div>
+        <div class="path-icon-wrap" style="background:rgba(74,222,128,0.1)">📝</div>
+        <div class="path-info">
+            <div class="path-name">Create Assignment</div>
+            <div class="path-desc">Set a new assignment with a deadline</div>
+        </div>
+    </a>
+    <a href="{{ url_for('faculty.meetings') }}" class="path-card">
+        <div class="path-accent-line" style="background:linear-gradient(90deg,var(--blue),var(--lavender))"></div>
+        <div class="path-icon-wrap" style="background:rgba(96,165,250,0.1)">📹</div>
+        <div class="path-info">
+            <div class="path-name">Schedule Class</div>
+            <div class="path-desc">Create a Google Meet live session</div>
+        </div>
+    </a>
+</div>
+
+<!-- Upcoming Meetings -->
+{% if upcoming_meetings %}
+<div class="section-head" style="margin:32px 0 20px">
+    <div>
+        <div class="section-hed">Upcoming Live Classes</div>
+    </div>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+    {% for m in upcoming_meetings %}
+    <div
+        style="display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px 20px">
+        <div
+            style="width:42px;height:42px;border-radius:12px;background:rgba(96,165,250,0.1);display:flex;align-items:center;justify-content:center;font-size:18px">
+            📹</div>
+        <div style="flex:1">
+            <div style="font-weight:700;font-size:14px;color:var(--text)">{{ m.topic }}</div>
+            <div style="font-size:12px;color:var(--muted2)">{{ m.schedule.strftime('%d %b %Y, %I:%M %p') }}</div>
+        </div>
+        <a href="{{ m.meeting_link }}" target="_blank" class="btn-primary" style="font-size:12px;padding:8px 16px">Join</a>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Recent Announcements -->
+{% if recent_announcements %}
+<div class="section-head" style="margin:32px 0 20px">
+    <div>
+        <div class="section-hed">Recent Announcements</div>
+    </div>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+    {% for a in recent_announcements %}
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px 20px">
+        <div style="font-weight:700;font-size:14px;color:var(--lavender);margin-bottom:4px">📢 {{ a.title }}</div>
+        <div style="font-size:13px;color:var(--muted2);line-height:1.6">{{ a.message[:150] }}{% if a.message|length >
+            150 %}…{% endif %}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px">{{ a.created_at.strftime('%d %b %Y') }}</div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

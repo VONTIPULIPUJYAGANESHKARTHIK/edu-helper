@@ -1,0 +1,37 @@
+{% extends "faculty/base_faculty.html" %}
+{% block content %}
+<div class="section-head" style="margin-bottom:28px">
+    <div>
+        <div class="section-hed">Create Assignment</div>
+        <div class="section-sub">Set a task for students with a deadline</div>
+    </div>
+</div>
+
+<form method="POST" action="{{ url_for('faculty.create_assignment') }}" style="max-width:600px">
+    <div class="auth-field">
+        <label class="auth-label">Assignment Title</label>
+        <input type="text" name="title" class="auth-input" placeholder="e.g. SQL Queries Practice" value="{{ request.args.get('title', '') }}" required>
+    </div>
+    <div class="auth-field">
+        <label class="auth-label">Description</label>
+        <textarea name="description" class="auth-input" rows="4" placeholder="Describe what students need to do…" style="resize:vertical;min-height:100px">{{ request.args.get('description', '') }}</textarea>
+    </div>
+    <div class="auth-field">
+        <label class="auth-label">Module</label>
+        <select name="module_id" class="auth-input" required>
+            <option value="">Select a module</option>
+            {% for m in modules %}
+            <option value="{{ m.module_id }}">{{ m.title }} ({{ m.category }})</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="auth-field">
+        <label class="auth-label">Deadline</label>
+        <input type="datetime-local" name="deadline" class="auth-input" required>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:8px">
+        <button type="submit" class="btn-primary">✦ Create Assignment</button>
+        <a href="{{ url_for('faculty.assignments') }}" class="btn-secondary">Cancel</a>
+    </div>
+</form>
+{% endblock %}

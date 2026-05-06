@@ -1,0 +1,71 @@
+{% extends "faculty/base_faculty.html" %}
+{% block content %}
+<div class="section-head" style="margin-bottom:24px">
+    <div>
+        <div class="section-hed">Submissions — {{ assignment.title }}</div>
+        <div class="section-sub">{{ assignment.module.title if assignment.module else '' }} · Due: {{ assignment.due_date.strftime('%d %b %Y') }}</div>
+    </div>
+    <a href="{{ url_for('faculty.assignments') }}" class="btn-secondary" style="font-size:12px;padding:8px 16px">← Back</a>
+</div>
+
+{% if submissions %}
+<div style="display:flex;flex-direction:column;gap:12px">
+    {% for s in submissions %}
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px 22px">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+            <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--green-dark));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#000;flex-shrink:0">{{ s.student.name[:2].upper() }}</div>
+            <div style="flex:1">
+                <div style="font-weight:700;font-size:14px;color:var(--text)">{{ s.student.name }}</div>
+                <div style="font-size:11px;color:var(--muted2)">
+                    {{ s.student.email }} · Submitted {{ s.submitted_at.strftime('%d %b %Y') }}
+                    · <a href="{{ url_for('serve_uploads', filename=s.file_url.split('uploads/')[-1] if 'uploads/' in s.file_url else s.file_url) }}" target="_blank" style="color:var(--blue);text-decoration:underline">View File</a>
+                </div>
+            </div>
+            {% if s.grade %}
+                {% if s.grade.startswith('A') or s.grade.startswith('a') or (s.grade.isdigit() and s.grade|int >= 90) %}
+                    {% set g_color = 'var(--green)' %}
+                    {% set g_bg = 'rgba(74,222,128,0.1)' %}
+                {% elif s.grade.startswith('B') or s.grade.startswith('b') or (s.grade.isdigit() and s.grade|int >= 80) %}
+                    {% set g_color = 'var(--blue)' %}
+                    {% set g_bg = 'rgba(96,165,250,0.1)' %}
+                {% elif s.grade.startswith('C') or s.grade.startswith('c') or (s.grade.isdigit() and s.grade|int >= 70) %}
+                    {% set g_color = '#eab308' %}
+                    {% set g_bg = 'rgba(234,179,8,0.1)' %}
+                {% else %}
+                    {% set g_color = 'var(--rose)' %}
+                    {% set g_bg = 'rgba(248,113,113,0.1)' %}
+                {% endif %}
+                <span style="font-size:11px;font-family:'JetBrains Mono',monospace;padding:4px 12px;border-radius:99px;background:{{ g_bg }};color:{{ g_color }}">GRADED · {{ s.grade }}</span>
+            {% else %}
+                <span style="font-size:11px;font-family:'JetBrains Mono',monospace;padding:4px 12px;border-radius:99px;background:rgba(249,115,22,0.1);color:var(--orange)">PENDING</span>
+            {% endif %}
+        </div>
+
+        {% if not s.grade %}
+        <form method="POST" action="{{ url_for('faculty.grade_submission', assignment_id=assignment.assignment_id) }}" style="display:flex;align-items:flex-end;gap:12px">
+            <input type="hidden" name="submission_id" value="{{ s.submission_id }}">
+            <div style="flex:0 0 100px">
+                <label style="font-size:10px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:1px;color:var(--muted2);display:block;margin-bottom:6px">Grade</label>
+                <input type="text" name="marks" class="auth-input" style="padding:8px 12px" required>
+            </div>
+            <div style="flex:1">
+                <label style="font-size:10px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:1px;color:var(--muted2);display:block;margin-bottom:6px">Feedback</label>
+                <input type="text" name="feedback" class="auth-input" style="padding:8px 12px" placeholder="Optional feedback…">
+            </div>
+            <button type="submit" class="btn-primary" style="font-size:12px;padding:9px 18px;margin-bottom:0">Grade ✦</button>
+        </form>
+        {% else %}
+        {% if s.feedback %}
+        <div style="font-size:12px;color:var(--muted2);margin-top:6px"><strong style="color:var(--green)">Feedback:</strong> {{ s.feedback }}</div>
+        {% endif %}
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div style="text-align:center;padding:60px 20px;color:var(--muted)">
+    <div style="font-size:48px;margin-bottom:12px">📋</div>
+    <div>No submissions yet.</div>
+</div>
+{% endif %}
+{% endblock %}

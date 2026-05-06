@@ -1,0 +1,15 @@
+runtime: python311
+
+entrypoint: gunicorn -b :$PORT --timeout 120 --workers 2 app:app
+
+env_variables:
+  SECRET_KEY: "super_secret_production_key_123"
+  # Note: Add other keys manually in GCP console for security or here for convenience
+  GROQ_API_KEY: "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"
+  DATABASE_URL: "mysql+pymysql://root@/elearning_platform?unix_socket=/cloudsql/akshara-academy-495018:us-central1:aksharaacademy"
+  PERISKOPE_API_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCIgOiAiZmU3YTdhMDAtNGRkYS00OGNkLTgxYzAtZDM1Y2JhMTc4MjNiIiwgInJvbGUiIDogImFwaSIsICJ0eXBlIiA6ICJhcGkiLCAibmFtZSIgOiAiZWxlYXJuaW5nICIsICJleHAiIDogMjA5MzI3NDA5NywgImlhdCIgOiAxNzc3NjU0ODk3LCAic3ViIiA6ICIyZDUyMjg2OS1lOTQzLTQzNWUtYmIyNy1iYzZjNzE3NDJiNzEiLCAiaXNzIiA6ICJwZXJpc2tvcGUuYXBwIiwgIm1ldGFkYXRhIiA6IHt9fQ.PCjiMOA1NwGMFz-zGftEzgwnHHaoXg7yUc2cINjdvyM"
+  PERISKOPE_SENDER_PHONE: "9491642299"
+
+beta_settings:
+  cloud_sql_instances: akshara-academy-495018:us-central1:aksharaacademy
+

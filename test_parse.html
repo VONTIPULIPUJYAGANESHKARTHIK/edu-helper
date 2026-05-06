@@ -1,0 +1,12 @@
+<div id="test" data-content="[{&quot;explanation&quot;: &quot;Hello \&quot;world\&quot; \n \t \\ &quot;}]" onclick="alert(JSON.parse(this.getAttribute('data-content'))[0].explanation)">Click me</div>
+<script>
+    try {
+        var el = document.getElementById('test');
+        var str = el.getAttribute('data-content');
+        console.log("String:", str);
+        var obj = JSON.parse(str);
+        console.log("Parsed:", obj);
+    } catch(e) {
+        console.error("Error:", e);
+    }
+</script>

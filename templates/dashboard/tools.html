@@ -1,0 +1,532 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+.tool-tabs{display:flex;gap:8px;margin-bottom:28px}
+.tab-btn{padding:10px 22px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--muted2);font-size:13px;font-weight:700;cursor:pointer;transition:all 0.2s;font-family:'Syne',sans-serif}
+.tab-btn.active{background:var(--orange);color:#fff;border-color:var(--orange)}
+.tab-btn:hover:not(.active){border-color:var(--orange);color:var(--orange)}
+.tool-panel{display:none}.tool-panel.active{display:block}
+
+.tool-head{display:flex;align-items:center;gap:16px;margin-bottom:24px}
+.tool-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.topic-row{display:flex;gap:10px;margin-bottom:24px;align-items:center}
+.topic-input{flex:1;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:11px 16px;color:var(--text);font-size:14px;outline:none;font-family:'Syne',sans-serif;transition:border-color 0.2s}
+.topic-input:focus{border-color:rgba(249,115,22,0.4)}
+.topic-sel{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:11px 14px;color:var(--text);font-size:13px;outline:none;font-family:'Syne',sans-serif;cursor:pointer}
+
+/* Quiz */
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:24px;margin-bottom:16px;transition:all 0.2s}
+.q-num{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--orange);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px}
+.q-text{font-size:15px;font-weight:600;color:var(--text);margin-bottom:16px;line-height:1.5}
+.q-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.q-opt{padding:10px 14px;border-radius:10px;border:1px solid var(--border2);background:var(--card2);cursor:pointer;font-size:13px;color:var(--text);transition:all 0.2s;text-align:left;font-family:'Syne',sans-serif}
+.q-opt:hover{border-color:var(--orange);color:var(--orange)}
+.q-opt.correct{background:rgba(74,222,128,0.12);border-color:var(--green);color:var(--green)}
+.q-opt.wrong{background:rgba(248,113,113,0.1);border-color:var(--rose);color:var(--rose)}
+.q-explain{margin-top:12px;font-size:12px;color:var(--muted2);background:rgba(74,222,128,0.05);border:1px solid rgba(74,222,128,0.12);border-radius:10px;padding:10px 14px;display:none}
+.score-bar{background:var(--card);border:1px solid var(--green);border-radius:18px;padding:20px 28px;margin-bottom:20px;display:flex;align-items:center;gap:16px;display:none}
+
+/* Flashcards */
+.fc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.fc{height:180px;perspective:600px;cursor:pointer}
+.fc-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 0.5s cubic-bezier(.4,0,.2,1)}
+.fc.flipped .fc-inner{transform:rotateY(180deg)}
+.fc-front,.fc-back{position:absolute;inset:0;border-radius:18px;padding:20px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.fc-front{background:var(--card);border:1px solid var(--border)}
+.fc-front::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:18px 18px 0 0;background:linear-gradient(90deg,var(--orange),var(--green))}
+.fc-back{background:linear-gradient(135deg,rgba(74,222,128,0.08),rgba(249,115,22,0.05));border:1px solid rgba(74,222,128,0.2);transform:rotateY(180deg)}
+.fc-label{font-size:9px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:10px}
+.fc-term{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700;color:var(--text);line-height:1.3}
+.fc-def{font-size:12px;color:var(--muted2);line-height:1.6}
+.fc-hint{position:absolute;bottom:10px;right:12px;font-size:10px;color:var(--muted)}
+
+/* Mind Map */
+#mindmapCanvas{width:100%;height:520px;border-radius:20px;background:var(--card);border:1px solid var(--border);display:block}
+
+.gen-btn{display:inline-flex;align-items:center;gap:8px;background:var(--orange);color:#fff;border:none;border-radius:12px;padding:11px 22px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Syne',sans-serif;transition:all 0.2s}
+.gen-btn:hover{background:var(--orange-dark);transform:translateY(-1px)}
+.gen-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+.err-box{color:var(--rose);font-size:13px;padding:12px 16px;background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.2);border-radius:12px;margin-bottom:16px}
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-icon{font-size:48px;margin-bottom:12px}
+</style>
+
+<div class="section-head" style="margin-bottom:24px">
+    <div>
+        <div class="section-hed">AI Learning Tools</div>
+        <div class="section-sub">Generate quizzes, flashcards & mind maps from any topic</div>
+    </div>
+</div>
+
+<!-- Tabs -->
+<div class="tool-tabs">
+    <button class="tab-btn active" onclick="switchTab('quiz',this)">🧠 AI Quiz</button>
+    <button class="tab-btn" onclick="switchTab('flashcards',this)">🃏 Flashcards</button>
+    <button class="tab-btn" onclick="switchTab('mindmap',this)">🗺️ Mind Map</button>
+    <button class="tab-btn" onclick="switchTab('saved',this)">📁 Saved Content</button>
+</div>
+
+<!-- ── QUIZ ─────────────────────────────────────────────────────── -->
+<div id="panel-quiz" class="tool-panel active">
+    <div class="tool-head">
+        <div class="tool-icon" style="background:rgba(249,115,22,0.1)">🧠</div>
+        <div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700">AI Quiz Generator</div>
+            <div style="font-size:12px;color:var(--muted2)">5 auto-graded multiple-choice questions</div>
+        </div>
+    </div>
+    <div class="topic-row">
+        <input id="quiz-topic" class="topic-input" placeholder="Enter a topic e.g. Photosynthesis, Recursion…">
+        <select id="quiz-module" class="topic-sel">
+            <option value="">or pick a module</option>
+            {% for m in modules %}<option value="{{ m.module_id }}">{{ m.title }}</option>{% endfor %}
+        </select>
+        <button class="gen-btn" id="quiz-btn" onclick="generateQuiz()">Generate ✦</button>
+    </div>
+    <div id="quiz-err" class="err-box" style="display:none"></div>
+    <div id="quiz-score" class="score-bar">
+        <div style="font-size:36px;font-family:'Cormorant Garamond',serif;font-weight:700;color:var(--green)" id="score-val">0/5</div>
+        <div><div style="font-weight:700;color:var(--text)">Quiz Complete!</div><div style="font-size:12px;color:var(--muted2)" id="score-msg"></div></div>
+        <button class="gen-btn" style="margin-left:auto;background:var(--card2);color:var(--text);border:1px solid var(--border)" onclick="generateQuiz()">Retry ↺</button>
+    </div>
+    <div id="quiz-out">
+        <div class="empty-state"><div class="empty-icon">🧠</div><div>Enter a topic and generate your quiz</div></div>
+    </div>
+</div>
+
+<!-- ── FLASHCARDS ───────────────────────────────────────────────── -->
+<div id="panel-flashcards" class="tool-panel">
+    <div class="tool-head">
+        <div class="tool-icon" style="background:rgba(74,222,128,0.1)">🃏</div>
+        <div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700">AI Flashcard Deck</div>
+            <div style="font-size:12px;color:var(--muted2)">Click any card to flip · 8 cards per deck</div>
+        </div>
+    </div>
+    <div class="topic-row">
+        <input id="fc-topic" class="topic-input" placeholder="Enter a topic e.g. SQL Joins, Newton's Laws…">
+        <select id="fc-module" class="topic-sel">
+            <option value="">or pick a module</option>
+            {% for m in modules %}<option value="{{ m.module_id }}">{{ m.title }}</option>{% endfor %}
+        </select>
+        <button class="gen-btn" id="fc-btn" onclick="generateFlashcards()">Generate ✦</button>
+    </div>
+    <div id="fc-err" class="err-box" style="display:none"></div>
+    <div id="fc-out">
+        <div class="empty-state"><div class="empty-icon">🃏</div><div>Enter a topic and generate your deck</div></div>
+    </div>
+</div>
+
+<!-- ── MIND MAP ──────────────────────────────────────────────────── -->
+<div id="panel-mindmap" class="tool-panel">
+    <div class="tool-head">
+        <div class="tool-icon" style="background:rgba(74,222,128,0.08)">🗺️</div>
+        <div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700">AI Mind Map</div>
+            <div style="font-size:12px;color:var(--muted2)">Visual topic breakdown — scroll to zoom</div>
+        </div>
+    </div>
+    <div class="topic-row">
+        <input id="mm-topic" class="topic-input" placeholder="Enter a topic e.g. Machine Learning, World War II…">
+        <select id="mm-module" class="topic-sel">
+            <option value="">or pick a module</option>
+            {% for m in modules %}<option value="{{ m.module_id }}">{{ m.title }}</option>{% endfor %}
+        </select>
+        <button class="gen-btn" id="mm-btn" onclick="generateMindMap()">Generate ✦</button>
+    </div>
+    <div id="mm-err" class="err-box" style="display:none"></div>
+    <canvas id="mindmapCanvas"></canvas>
+</div>
+
+<!-- ── SAVED CONTENT ────────────────────────────────────────────── -->
+<div id="panel-saved" class="tool-panel">
+    <div class="tool-head">
+        <div class="tool-icon" style="background:rgba(96,165,250,0.1)">📁</div>
+        <div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700">Your Saved Content</div>
+            <div style="font-size:12px;color:var(--muted2)">Review your previously generated materials</div>
+        </div>
+    </div>
+    
+    <div style="margin-bottom:30px">
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:18px;margin-bottom:12px">🧠 Saved Quizzes</h3>
+        <div id="saved-quizzes-container" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px">
+        {% if saved_quizzes %}
+            {% for sq in saved_quizzes %}
+                <div class="q-card" style="padding:16px;cursor:pointer;margin-bottom:0" data-content="{{ sq.questions | forceescape }}" onclick="loadSavedQuiz(JSON.parse(this.getAttribute('data-content')), this)">
+                    <div style="font-weight:600;font-size:14px">{{ sq.topic }}</div>
+                    <div style="font-size:11px;color:var(--muted2)">{{ sq.created_at.strftime('%Y-%m-%d') }}</div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div id="no-saved-quizzes" style="font-size:13px;color:var(--muted2)">No quizzes saved yet.</div>
+        {% endif %}
+        </div>
+    </div>
+
+    <div style="margin-bottom:30px">
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:18px;margin-bottom:12px">🃏 Saved Flashcards</h3>
+        <div id="saved-flashcards-container" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px">
+        {% if saved_flashcards %}
+            {% for sf in saved_flashcards %}
+                <div class="q-card" style="padding:16px;cursor:pointer;margin-bottom:0" data-content="{{ sf.cards | forceescape }}" onclick="loadSavedFlashcards(JSON.parse(this.getAttribute('data-content')), this)">
+                    <div style="font-weight:600;font-size:14px">{{ sf.topic }}</div>
+                    <div style="font-size:11px;color:var(--muted2)">{{ sf.created_at.strftime('%Y-%m-%d') }}</div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div id="no-saved-flashcards" style="font-size:13px;color:var(--muted2)">No flashcards saved yet.</div>
+        {% endif %}
+        </div>
+    </div>
+
+    <div style="margin-bottom:30px">
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:18px;margin-bottom:12px">🗺️ Saved Mind Maps</h3>
+        <div id="saved-mindmaps-container" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px">
+        {% if saved_mindmaps %}
+            {% for sm in saved_mindmaps %}
+                <div class="q-card" style="padding:16px;cursor:pointer;margin-bottom:0" data-content="{{ sm.tree_data | forceescape }}" onclick="loadSavedMindmap(JSON.parse(this.getAttribute('data-content')), this)">
+                    <div style="font-weight:600;font-size:14px">{{ sm.topic }}</div>
+                    <div style="font-size:11px;color:var(--muted2)">{{ sm.created_at.strftime('%Y-%m-%d') }}</div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div id="no-saved-mindmaps" style="font-size:13px;color:var(--muted2)">No mind maps saved yet.</div>
+        {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+// ── Escape HTML Helper ────────────────────────────────────────────────────────
+function escapeHTML(str) {
+    if (!str) return '';
+    return String(str).replace(/[&<>'"]/g, tag => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        "'": '&#39;',
+        '"': '&quot;'
+    }[tag]));
+}
+
+// ── Tab switch ─────────────────────────────────────────────────────────────
+
+function switchTab(id, btn) {
+    document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + id).classList.add('active');
+    btn.classList.add('active');
+}
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+function getTopicAndModule(topicId, moduleId) {
+    return {
+        topic: document.getElementById(topicId).value.trim(),
+        module_id: document.getElementById(moduleId).value || null
+    };
+}
+function setLoading(btnId, loading) {
+    const b = document.getElementById(btnId);
+    b.disabled = loading;
+    b.textContent = loading ? 'Generating…' : 'Generate ✦';
+}
+function showErr(id, msg) {
+    const el = document.getElementById(id);
+    el.innerHTML = msg;
+    el.style.display = 'block';
+}
+function hideErr(id) { document.getElementById(id).style.display = 'none'; }
+
+function addSavedItem(type, topic, dataStr) {
+    const container = document.getElementById(`saved-${type}-container`);
+    const noSaved = document.getElementById(`no-saved-${type}`);
+    if (noSaved) noSaved.style.display = 'none';
+    if (!container) return;
+    
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.style = 'padding:16px;cursor:pointer;margin-bottom:0';
+    card.setAttribute('data-content', dataStr);
+    
+    let clickFn = '';
+    if (type === 'quizzes') clickFn = 'loadSavedQuiz';
+    if (type === 'flashcards') clickFn = 'loadSavedFlashcards';
+    if (type === 'mindmaps') clickFn = 'loadSavedMindmap';
+    
+    card.onclick = function() { window[clickFn](JSON.parse(this.getAttribute('data-content')), this); };
+    
+    card.innerHTML = `
+        <div style="font-weight:600;font-size:14px">${topic}</div>
+        <div style="font-size:11px;color:var(--muted2)">Just now</div>
+    `;
+    
+    container.insertBefore(card, container.firstChild);
+}
+
+// ── QUIZ ────────────────────────────────────────────────────────────────────
+let quizAnswers = [], userAnswers = [];
+
+async function generateQuiz() {
+    const {topic, module_id} = getTopicAndModule('quiz-topic','quiz-module');
+    if (!topic && !module_id) return showErr('quiz-err','⚠ Please enter a topic or pick a module.');
+    hideErr('quiz-err');
+    setLoading('quiz-btn', true);
+    document.getElementById('quiz-out').innerHTML = '<div class="empty-state"><div class="empty-icon">⏳</div><div>Generating quiz…</div></div>';
+    document.getElementById('quiz-score').style.display = 'none';
+
+    try {
+        const res = await fetch('/api/ai/quiz', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic,module_id})});
+        const data = await res.json();
+        if (!res.ok || data.error) { showErr('quiz-err', data.error || 'Failed to connect.'); document.getElementById('quiz-out').innerHTML=''; return; }
+        if (!data.questions || !Array.isArray(data.questions)) throw new Error("AI returned invalid format.");
+        renderQuiz(data.questions);
+        
+        // Add to Saved Content instantly
+        const savedTopic = topic || document.getElementById('quiz-module').options[document.getElementById('quiz-module').selectedIndex].text;
+        addSavedItem('quizzes', savedTopic, JSON.stringify(data.questions));
+    } catch(e) { console.error(e); showErr('quiz-err', e.message || 'Connection error.'); document.getElementById('quiz-out').innerHTML=''; }
+    finally { setLoading('quiz-btn', false); }
+}
+
+function renderQuiz(questions) {
+    quizAnswers = questions.map(q => q.answer);
+    userAnswers = Array(questions.length).fill(null);
+    document.getElementById('quiz-out').innerHTML = questions.map((q,i) => `
+        <div class="q-card" id="qcard-${i}">
+            <div class="q-num">Question ${i+1} of ${questions.length}</div>
+            <div class="q-text">${escapeHTML(q.question)}</div>
+            <div class="q-options">
+                ${(q.options || []).map(opt => {
+                    const strOpt = String(opt);
+                    const cleanOpt = escapeHTML(strOpt);
+                    return `<button class="q-opt" onclick="answerQ(${i}, this.getAttribute('data-val'), this)" data-val="${cleanOpt}">${cleanOpt}</button>`;
+                }).join('')}
+            </div>
+            <div class="q-explain" id="explain-${i}">💡 ${escapeHTML(q.explanation)}</div>
+        </div>`).join('');
+}
+
+function answerQ(qi, chosen, btn) {
+    if (userAnswers[qi] !== null) return;
+    const card = document.getElementById('qcard-' + qi);
+    const correctAns = (quizAnswers[qi] || "").toString().trim();
+    
+    let chosenIsCorrect = false;
+    
+    card.querySelectorAll('.q-opt').forEach(b => {
+        b.disabled = true;
+        const optText = b.getAttribute('data-val').trim();
+        // Check if option text exactly matches answer, OR if answer is "A" and option is "A. Apple"
+        const isCorrect = (optText === correctAns) || 
+                          (optText.startsWith(correctAns + ".") || optText.startsWith(correctAns + ")")) ||
+                          (correctAns.startsWith(optText[0] + ".") || correctAns === optText[0]);
+        if (isCorrect) {
+            b.classList.add('correct');
+        }
+        if (optText === chosen) {
+             chosenIsCorrect = isCorrect;
+        }
+    });
+    
+    userAnswers[qi] = chosenIsCorrect;
+                            
+    if (!chosenIsCorrect) btn.classList.add('wrong');
+    document.getElementById('explain-' + qi).style.display = 'block';
+    if (userAnswers.every(a => a !== null)) showScore();
+}
+
+function showScore() {
+    const correct = userAnswers.filter(a => a === true).length;
+    const total = quizAnswers.length;
+    document.getElementById('score-val').textContent = correct + '/' + total;
+    document.getElementById('score-msg').textContent = correct === total ? '🎉 Perfect score!' : correct >= total/2 ? '👍 Good job!' : '📖 Keep practicing!';
+    document.getElementById('quiz-score').style.display = 'flex';
+    window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+// ── FLASHCARDS ──────────────────────────────────────────────────────────────
+async function generateFlashcards() {
+    const {topic, module_id} = getTopicAndModule('fc-topic','fc-module');
+    if (!topic && !module_id) return showErr('fc-err','⚠ Please enter a topic or pick a module.');
+    hideErr('fc-err');
+    setLoading('fc-btn', true);
+    document.getElementById('fc-out').innerHTML = '<div class="empty-state"><div class="empty-icon">⏳</div><div>Generating flashcards…</div></div>';
+
+    try {
+        const res = await fetch('/api/ai/flashcards', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic,module_id})});
+        const data = await res.json();
+        if (!res.ok || data.error) { showErr('fc-err', data.error || 'Failed to connect.'); document.getElementById('fc-out').innerHTML=''; return; }
+        if (!data.cards || !Array.isArray(data.cards)) throw new Error("AI returned invalid format.");
+        document.getElementById('fc-out').innerHTML = `<div class="fc-grid">${data.cards.map((c,i)=>`
+            <div class="fc" id="fc-${i}" onclick="this.classList.toggle('flipped')">
+                <div class="fc-inner">
+                    <div class="fc-front">
+                        <div class="fc-label">Card ${i+1} of ${data.cards.length}</div>
+                        <div class="fc-term">${escapeHTML(c.front)}</div>
+                        <div class="fc-hint">tap to flip →</div>
+                    </div>
+                    <div class="fc-back">
+                        <div class="fc-label">Definition</div>
+                        <div class="fc-def">${escapeHTML(c.back)}</div>
+                    </div>
+                </div>
+            </div>`).join('')}</div>`;
+            
+        // Add to Saved Content instantly
+        const savedTopic = topic || document.getElementById('fc-module').options[document.getElementById('fc-module').selectedIndex].text;
+        addSavedItem('flashcards', savedTopic, JSON.stringify(data.cards));
+    } catch(e) { console.error(e); showErr('fc-err', e.message || 'Connection error.'); document.getElementById('fc-out').innerHTML=''; }
+    finally { setLoading('fc-btn', false); }
+}
+
+// ── MIND MAP ────────────────────────────────────────────────────────────────
+async function generateMindMap() {
+    const {topic, module_id} = getTopicAndModule('mm-topic','mm-module');
+    if (!topic && !module_id) return showErr('mm-err','⚠ Please enter a topic or pick a module.');
+    hideErr('mm-err');
+    setLoading('mm-btn', true);
+
+    const canvas = document.getElementById('mindmapCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = canvas.offsetWidth;
+    canvas.height = 520;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = 'rgba(255,255,255,0.04)';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = '#5a6b5a';
+    ctx.font = '14px Syne, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Generating mind map…', canvas.width/2, canvas.height/2);
+
+    try {
+        const res = await fetch('/api/ai/mindmap', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic,module_id})});
+        const data = await res.json();
+        if (!res.ok || data.error) { showErr('mm-err', data.error || 'Failed to connect.'); ctx.clearRect(0,0,canvas.width,canvas.height); return; }
+        if (!data.tree || !data.tree.label) throw new Error("AI returned invalid format.");
+        drawMindMap(canvas, data.tree);
+        
+        // Add to Saved Content instantly
+        const savedTopic = topic || document.getElementById('mm-module').options[document.getElementById('mm-module').selectedIndex].text;
+        addSavedItem('mindmaps', savedTopic, JSON.stringify(data.tree));
+    } catch(e) { console.error(e); showErr('mm-err', e.message || 'Connection error.'); ctx.clearRect(0,0,canvas.width,canvas.height); }
+    finally { setLoading('mm-btn', false); }
+}
+
+function drawMindMap(canvas, tree) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = 520 * dpr;
+    
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0,0,rect.width, 520);
+
+    const cx = rect.width / 2, cy = 520 / 2;
+    const COLORS = ['#f97316','#4ade80','#60a5fa','#a78bfa','#fb923c','#34d399'];
+    const children = tree.children || [];
+
+    // Draw root
+    drawNode(ctx, cx, cy, tree.label, '#f97316', 18, true);
+
+    const angleStep = (2 * Math.PI) / Math.max(children.length, 1);
+    const R1 = 160;
+
+    children.forEach((branch, i) => {
+        const angle = i * angleStep - Math.PI / 2;
+        const bx = cx + R1 * Math.cos(angle);
+        const by = cy + R1 * Math.sin(angle);
+        const color = COLORS[i % COLORS.length];
+
+        drawLine(ctx, cx, cy, bx, by, color, 2.5);
+        drawNode(ctx, bx, by, branch.label, color, 13, false);
+
+        const subs = branch.children || [];
+        const subAngleRange = angleStep * 0.7;
+        const subAngleStart = angle - subAngleRange / 2;
+        const R2 = 100;
+
+        subs.forEach((sub, j) => {
+            const sa = subs.length === 1 ? angle : subAngleStart + j * (subAngleRange / (subs.length - 1));
+            const sx = bx + R2 * Math.cos(sa);
+            const sy = by + R2 * Math.sin(sa);
+            drawLine(ctx, bx, by, sx, sy, color, 1.5);
+            drawNode(ctx, sx, sy, sub.label, color, 11, false, true);
+        });
+    });
+}
+
+function drawLine(ctx, x1, y1, x2, y2, color, width) {
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.strokeStyle = color + '55';
+    ctx.lineWidth = width;
+    ctx.stroke();
+}
+
+function drawNode(ctx, x, y, label, color, fontSize, isRoot, small=false) {
+    if (!label) return;
+    const displayLabel = label.length > 25 ? label.substring(0, 22) + '...' : label;
+    
+    const pad = isRoot ? 18 : small ? 8 : 12;
+    ctx.font = `${isRoot ? 'bold ' : ''}${fontSize}px Syne, sans-serif`;
+    const tw = ctx.measureText(displayLabel).width;
+    const rw = tw + pad * 2, rh = fontSize + pad * 1.4;
+    const rx = x - rw / 2, ry = y - rh / 2;
+    const r = rh / 2;
+
+    ctx.beginPath();
+    ctx.moveTo(rx + r, ry);
+    ctx.arcTo(rx + rw, ry, rx + rw, ry + rh, r);
+    ctx.arcTo(rx + rw, ry + rh, rx, ry + rh, r);
+    ctx.arcTo(rx, ry + rh, rx, ry, r);
+    ctx.arcTo(rx, ry, rx + rw, ry, r);
+    ctx.closePath();
+    ctx.fillStyle = isRoot ? color : color + '18';
+    ctx.fill();
+    if (!isRoot) { ctx.strokeStyle = color + '55'; ctx.lineWidth = 1; ctx.stroke(); }
+
+    ctx.fillStyle = isRoot ? '#fff' : color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(displayLabel, x, y);
+    ctx.textBaseline = 'alphabetic';
+}
+
+// ── LOAD SAVED CONTENT ───────────────────────────────────────────────────────
+function loadSavedQuiz(questions, btn) {
+    switchTab('quiz', document.querySelector('.tool-tabs .tab-btn:nth-child(1)'));
+    document.getElementById('quiz-score').style.display = 'none';
+    renderQuiz(questions);
+    window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function loadSavedFlashcards(cards, btn) {
+    switchTab('flashcards', document.querySelector('.tool-tabs .tab-btn:nth-child(2)'));
+    document.getElementById('fc-out').innerHTML = `<div class="fc-grid">${cards.map((c,i)=>`
+        <div class="fc" id="fc-${i}" onclick="this.classList.toggle('flipped')">
+            <div class="fc-inner">
+                <div class="fc-front">
+                    <div class="fc-label">Card ${i+1} of ${cards.length}</div>
+                    <div class="fc-term">${escapeHTML(c.front)}</div>
+                    <div class="fc-hint">tap to flip →</div>
+                </div>
+                <div class="fc-back">
+                    <div class="fc-label">Definition</div>
+                    <div class="fc-def">${escapeHTML(c.back)}</div>
+                </div>
+            </div>
+        </div>`).join('')}</div>`;
+    window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function loadSavedMindmap(tree, btn) {
+    switchTab('mindmap', document.querySelector('.tool-tabs .tab-btn:nth-child(3)'));
+    const canvas = document.getElementById('mindmapCanvas');
+    drawMindMap(canvas, tree);
+    window.scrollTo({top: 0, behavior: 'smooth'});
+}
+</script>
+{% endblock %}
